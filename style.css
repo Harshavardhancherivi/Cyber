@@ -1,0 +1,180 @@
+/* Base Styles and Utilities */
+:root {
+    --neon-purple: #b535f6;
+    --neon-blue: #00f0ff;
+    --neon-green: #39ff14;
+    --neon-red: #ff073a;
+    --neon-yellow: #ffea00;
+}
+
+body {
+    background-color: #0a0a0c;
+    color: #ffffff;
+    /* Custom scrollbar */
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+}
+
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 10px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: var(--neon-purple);
+}
+
+/* Glassmorphism */
+.glass-nav {
+    background: rgba(10, 10, 12, 0.7);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.glass-card {
+    background: rgba(25, 20, 35, 0.4);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+}
+
+/* Background Grid Overlay */
+.grid-overlay {
+    position: absolute;
+    inset: 0;
+    background-image: 
+        linear-gradient(to right, rgba(255,255,255,0.02) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,0.02) 1px, transparent 1px);
+    background-size: 40px 40px;
+    mask-image: radial-gradient(ellipse at center, black 40%, transparent 80%);
+    -webkit-mask-image: radial-gradient(ellipse at center, black 40%, transparent 80%);
+}
+
+/* Neon Glow Buttons */
+.neon-button-purple {
+    background: rgba(181, 53, 246, 0.1);
+    border: 1px solid var(--neon-purple);
+    color: #fff;
+    box-shadow: 0 0 10px rgba(181, 53, 246, 0.3), inset 0 0 10px rgba(181, 53, 246, 0.1);
+    transition: all 0.3s ease;
+}
+.neon-button-purple:hover:not(:disabled) {
+    background: rgba(181, 53, 246, 0.2);
+    box-shadow: 0 0 20px rgba(181, 53, 246, 0.6), inset 0 0 15px rgba(181, 53, 246, 0.3);
+    text-shadow: 0 0 5px #fff;
+}
+
+.neon-button-blue {
+    background: rgba(0, 240, 255, 0.1);
+    border: 1px solid var(--neon-blue);
+    color: #fff;
+    box-shadow: 0 0 10px rgba(0, 240, 255, 0.3), inset 0 0 10px rgba(0, 240, 255, 0.1);
+    transition: all 0.3s ease;
+}
+.neon-button-blue:hover:not(:disabled) {
+    background: rgba(0, 240, 255, 0.2);
+    box-shadow: 0 0 20px rgba(0, 240, 255, 0.6), inset 0 0 15px rgba(0, 240, 255, 0.3);
+    text-shadow: 0 0 5px #fff;
+}
+
+.glass-button {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    transition: all 0.3s ease;
+}
+.glass-button:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.2);
+}
+
+/* Hover Glow Effects for Cards */
+.hover-glow-purple:hover {
+    box-shadow: 0 0 30px rgba(181, 53, 246, 0.15);
+    border-color: rgba(181, 53, 246, 0.3);
+    transform: translateY(-5px);
+}
+.hover-glow-blue:hover {
+    box-shadow: 0 0 30px rgba(0, 240, 255, 0.15);
+    border-color: rgba(0, 240, 255, 0.3);
+    transform: translateY(-5px);
+}
+.hover-glow-green:hover {
+    box-shadow: 0 0 30px rgba(57, 255, 20, 0.15);
+    border-color: rgba(57, 255, 20, 0.3);
+    transform: translateY(-5px);
+}
+
+/* Animations */
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+.animate-fade-in {
+    animation: fadeIn 0.5s ease-out forwards;
+}
+
+@keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+.animate-slide-up {
+    animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes pulse-slow {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+}
+.animate-pulse-slow {
+    animation: pulse-slow 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes scanLaser {
+    0% { top: 0; opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 1; }
+    100% { top: 100%; opacity: 0; }
+}
+.animate-scan-laser {
+    animation: scanLaser 2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.animate-spin-slow {
+    animation: spin 3s linear infinite;
+}
+.animate-spin-reverse {
+    animation: spin 2s linear infinite reverse;
+}
+
+/* Threat Badges */
+.badge-safe {
+    background-color: rgba(57, 255, 20, 0.1);
+    color: var(--neon-green);
+    border-color: var(--neon-green);
+    box-shadow: 0 0 10px rgba(57, 255, 20, 0.2);
+}
+.badge-suspicious {
+    background-color: rgba(255, 234, 0, 0.1);
+    color: var(--neon-yellow);
+    border-color: var(--neon-yellow);
+    box-shadow: 0 0 10px rgba(255, 234, 0, 0.2);
+}
+.badge-dangerous {
+    background-color: rgba(255, 7, 58, 0.1);
+    color: var(--neon-red);
+    border-color: var(--neon-red);
+    box-shadow: 0 0 10px rgba(255, 7, 58, 0.2);
+}
+
+/* Utility to ensure dynamic transitions work */
+.transition-1500 {
+    transition-duration: 1500ms;
+}

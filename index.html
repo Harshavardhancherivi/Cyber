@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PhishGuard | AI Phishing & Scam Detection</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tailwind Config for Custom Colors -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        deepBlack: '#0a0a0c',
+                        darkPurple: '#130d26',
+                        neonPurple: '#b535f6',
+                        neonBlue: '#00f0ff',
+                        neonGreen: '#39ff14',
+                        neonYellow: '#ffea00',
+                        neonRed: '#ff073a',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['Fira Code', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- Supabase Client -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body class="bg-deepBlack text-white font-sans min-h-screen relative overflow-x-hidden">
+    
+    <!-- Background Effects -->
+    <div class="fixed inset-0 z-[-1] overflow-hidden pointer-events-none">
+        <div class="absolute top-[-20%] left-[-10%] w-[50%] h-[50%] rounded-full bg-neonPurple opacity-20 blur-[150px]"></div>
+        <div class="absolute bottom-[-20%] right-[-10%] w-[40%] h-[40%] rounded-full bg-neonBlue opacity-10 blur-[150px]"></div>
+        <div class="grid-overlay"></div>
+    </div>
+
+    <!-- Navbar -->
+    <nav class="glass-nav fixed w-full top-0 z-50 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo -->
+                <div class="flex-shrink-0 flex items-center gap-2 cursor-pointer" onclick="app.navigateTo('home')">
+                    <i class="fa-solid fa-shield-halved text-neonPurple text-2xl drop-shadow-[0_0_8px_rgba(181,53,246,0.8)]"></i>
+                    <span class="font-bold text-xl tracking-wider text-white">Phish<span class="text-neonBlue drop-shadow-[0_0_8px_rgba(0,240,255,0.6)]">Guard</span></span>
+                </div>
+                
+                <!-- Desktop Menu -->
+                <div class="hidden md:flex items-center space-x-8">
+                    <button onclick="app.navigateTo('dashboard')" class="text-gray-300 hover:text-white transition-colors duration-200">Dashboard</button>
+                    <button id="navHistoryBtn" onclick="app.navigateTo('history')" class="text-gray-300 hover:text-white transition-colors duration-200 hidden">History</button>
+                    
+                    <!-- Auth Buttons (Logged Out) -->
+                    <div id="authButtonsOut" class="flex space-x-4">
+                        <button onclick="app.showAuthModal('login')" class="text-gray-300 hover:text-white px-3 py-2 transition-colors">Log in</button>
+                        <button onclick="app.showAuthModal('signup')" class="neon-button-blue px-5 py-2 rounded-lg font-medium text-sm transition-all duration-300">Sign Up</button>
+                    </div>
+
+                    <!-- User Profile (Logged In) -->
+                    <div id="authButtonsIn" class="hidden flex items-center space-x-4">
+                        <span id="navUserEmail" class="text-sm text-gray-400">user@example.com</span>
+                        <button onclick="app.logout()" class="text-gray-300 hover:text-neonRed transition-colors px-3 py-2 text-sm"><i class="fa-solid fa-arrow-right-from-bracket mr-1"></i> Logout</button>
+                    </div>
+                </div>
+
+                <!-- Mobile menu button -->
+                <div class="md:hidden flex items-center">
+                    <button id="mobileMenuBtn" class="text-gray-300 hover:text-white focus:outline-none">
+                        <i class="fa-solid fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile Menu Panel -->
+        <div id="mobileMenu" class="hidden md:hidden glass-card mx-4 mb-4 pb-4">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+                <button onclick="app.navigateTo('dashboard')" class="block w-full text-left px-3 py-2 text-base font-medium text-white hover:bg-white/5 rounded-md">Dashboard</button>
+                <button id="mobileNavHistoryBtn" onclick="app.navigateTo('history')" class="hidden w-full text-left px-3 py-2 text-base font-medium text-white hover:bg-white/5 rounded-md">History</button>
+                
+                <div id="mobileAuthOut" class="pt-4 border-t border-white/10 mt-4 flex flex-col space-y-2">
+                    <button onclick="app.showAuthModal('login')" class="block w-full text-center px-3 py-2 text-base font-medium text-white hover:bg-white/5 rounded-md">Log in</button>
+                    <button onclick="app.showAuthModal('signup')" class="block w-full text-center neon-button-blue px-3 py-2 rounded-md font-medium text-base">Sign Up</button>
+                </div>
+                
+                <div id="mobileAuthIn" class="hidden pt-4 border-t border-white/10 mt-4 flex flex-col space-y-2">
+                    <span id="mobileUserEmail" class="block px-3 py-2 text-sm text-center text-gray-400">user@example.com</span>
+                    <button onclick="app.logout()" class="block w-full text-center px-3 py-2 text-base font-medium text-red-400 hover:bg-red-400/10 rounded-md">Logout</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Container -->
+    <main id="mainContainer" class="pt-24 pb-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto min-h-[calc(100vh-4rem)] flex flex-col">
+        
+        <!-- ==================== HOME VIEW ==================== -->
+        <div id="view-home" class="view-section active flex-1 flex flex-col justify-center items-center text-center animate-fade-in">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-neonPurple/30 bg-neonPurple/10 text-neonPurple text-sm font-medium mb-8 animate-pulse-slow">
+                <i class="fa-solid fa-robot"></i> Powered by Google Gemini AI
+            </div>
+            
+            <h1 class="text-5xl md:text-7xl font-bold tracking-tight mb-6">
+                Stay Safe from <br class="hidden md:block" />
+                <span class="text-transparent bg-clip-text bg-gradient-to-r from-neonPurple to-neonBlue">Scams & Phishing</span>
+            </h1>
+            
+            <p class="text-lg md:text-xl text-gray-400 max-w-2xl mb-10 leading-relaxed">
+                Advanced AI threat detection. Instantly analyze suspicious URLs, emails, and text messages before you click or reply.
+            </p>
+            
+            <div class="flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
+                <button onclick="app.navigateTo('dashboard')" class="neon-button-purple px-8 py-4 rounded-xl font-bold text-lg flex items-center justify-center gap-2 transition-transform hover:scale-105">
+                    Start Scanning <i class="fa-solid fa-shield-virus"></i>
+                </button>
+                <button onclick="app.navigateTo('history')" class="glass-button px-8 py-4 rounded-xl font-medium text-lg flex items-center justify-center gap-2 transition-transform hover:scale-105">
+                    View History <i class="fa-solid fa-clock-rotate-left"></i>
+                </button>
+            </div>
+            
+            <!-- Features Row -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-20 w-full">
+                <div class="glass-card p-6 text-left rounded-2xl hover-glow-purple transition-all duration-300">
+                    <div class="w-12 h-12 rounded-lg bg-neonPurple/20 flex items-center justify-center mb-4 text-neonPurple text-xl">
+                        <i class="fa-solid fa-link"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-2">URL Analysis</h3>
+                    <p class="text-gray-400 text-sm">Deep inspection of domains, redirects, and known threat databases.</p>
+                </div>
+                <div class="glass-card p-6 text-left rounded-2xl hover-glow-blue transition-all duration-300">
+                    <div class="w-12 h-12 rounded-lg bg-neonBlue/20 flex items-center justify-center mb-4 text-neonBlue text-xl">
+                        <i class="fa-solid fa-envelope-open-text"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-2">Content Parsing</h3>
+                    <p class="text-gray-400 text-sm">Semantic analysis of emails and SMS to detect urgency manipulation and impersonation.</p>
+                </div>
+                <div class="glass-card p-6 text-left rounded-2xl hover-glow-green transition-all duration-300">
+                    <div class="w-12 h-12 rounded-lg bg-neonGreen/20 flex items-center justify-center mb-4 text-neonGreen text-xl">
+                        <i class="fa-solid fa-bolt"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-2">Real-Time Scoring</h3>
+                    <p class="text-gray-400 text-sm">Instant threat level classification and detailed reasoning powered by LLMs.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== DASHBOARD VIEW ==================== -->
+        <div id="view-dashboard" class="view-section hidden animate-fade-in w-full max-w-4xl mx-auto flex-1">
+            <div class="text-center mb-10">
+                <h2 class="text-3xl font-bold mb-2">Threat Scanner</h2>
+                <p class="text-gray-400">Enter a URL or paste a message to verify its authenticity.</p>
+            </div>
+
+            <!-- Input Card -->
+            <div class="glass-card rounded-2xl p-6 md:p-8 mb-8 relative overflow-hidden">
+                <!-- Scanner Laser Effect (Hidden by default) -->
+                <div id="scannerLaser" class="absolute top-0 left-0 w-full h-1 bg-neonBlue shadow-[0_0_15px_#00f0ff] hidden z-10"></div>
+                
+                <!-- Toggle Type -->
+                <div class="flex p-1 bg-black/40 rounded-lg mb-6 w-full max-w-sm mx-auto border border-white/5">
+                    <button id="tabUrl" onclick="app.switchScanType('url')" class="flex-1 py-2 text-sm font-medium rounded-md bg-white/10 text-white shadow-sm transition-all">URL Scanner</button>
+                    <button id="tabText" onclick="app.switchScanType('text')" class="flex-1 py-2 text-sm font-medium rounded-md text-gray-400 hover:text-white hover:bg-white/5 transition-all">Text/Email Analyzer</button>
+                </div>
+
+                <!-- Input Area -->
+                <div class="relative mb-6">
+                    <div class="absolute top-4 left-4 text-gray-400" id="inputIcon">
+                        <i class="fa-solid fa-link"></i>
+                    </div>
+                    <textarea id="scanInput" rows="1" class="w-full bg-black/40 border border-white/10 rounded-xl py-4 pl-12 pr-4 text-white placeholder-gray-500 focus:outline-none focus:border-neonPurple focus:ring-1 focus:ring-neonPurple transition-all resize-none overflow-hidden" placeholder="https://example.com/login..." oninput="this.style.height = '';this.style.height = Math.min(this.scrollHeight, 200) + 'px'"></textarea>
+                </div>
+
+                <!-- Action Bar -->
+                <div class="flex justify-between items-center">
+                    <div class="text-xs text-gray-500 flex items-center gap-1">
+                        <i class="fa-solid fa-lock text-gray-400"></i> Secure & private scan
+                    </div>
+                    <button id="scanBtn" onclick="app.startScan()" class="neon-button-purple px-8 py-3 rounded-lg font-bold flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed transition-all">
+                        <span>Analyze</span>
+                        <i class="fa-solid fa-microscope"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Loading State -->
+            <div id="loadingState" class="hidden flex-col items-center justify-center py-12 animate-fade-in">
+                <div class="relative w-24 h-24 mb-6">
+                    <div class="absolute inset-0 border-t-2 border-neonBlue rounded-full animate-spin"></div>
+                    <div class="absolute inset-2 border-r-2 border-neonPurple rounded-full animate-spin-slow"></div>
+                    <div class="absolute inset-4 border-b-2 border-neonGreen rounded-full animate-spin-reverse"></div>
+                    <div class="absolute inset-0 flex items-center justify-center">
+                        <i class="fa-solid fa-shield-virus text-2xl text-white/80 animate-pulse"></i>
+                    </div>
+                </div>
+                <h3 class="text-xl font-medium text-white mb-2" id="loadingText">Analyzing threat vectors...</h3>
+                <p class="text-gray-400 text-sm">Consulting AI models and threat databases</p>
+            </div>
+
+            <!-- Result Card -->
+            <div id="resultCard" class="hidden glass-card rounded-2xl p-6 md:p-8 border-l-4 border-transparent animate-slide-up transition-all duration-500">
+                <div class="flex flex-col md:flex-row gap-8 items-start">
+                    
+                    <!-- Score Circle -->
+                    <div class="flex flex-col items-center shrink-0 w-full md:w-auto">
+                        <div class="relative w-40 h-40">
+                            <!-- SVG Progress Circle -->
+                            <svg class="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
+                                <circle cx="50" cy="50" r="45" fill="none" class="stroke-gray-800" stroke-width="8"></circle>
+                                <circle id="scoreCircle" cx="50" cy="50" r="45" fill="none" stroke="currentColor" stroke-width="8" stroke-dasharray="283" stroke-dashoffset="283" stroke-linecap="round" class="transition-all duration-1500 ease-out"></circle>
+                            </svg>
+                            <div class="absolute inset-0 flex flex-col items-center justify-center">
+                                <span id="scoreValue" class="text-4xl font-bold font-mono">0</span>
+                                <span class="text-xs text-gray-400 uppercase tracking-widest mt-1">Risk</span>
+                            </div>
+                        </div>
+                        <div id="threatBadge" class="mt-4 px-4 py-1.5 rounded-full text-sm font-bold tracking-wider uppercase border">
+                            Processing
+                        </div>
+                    </div>
+
+                    <!-- Details -->
+                    <div class="flex-1 w-full">
+                        <div class="flex justify-between items-start mb-4">
+                            <h3 class="text-2xl font-bold">Analysis Report</h3>
+                            <button onclick="app.copyReport()" class="text-gray-400 hover:text-white transition-colors" title="Copy Report">
+                                <i class="fa-regular fa-copy text-lg"></i>
+                            </button>
+                        </div>
+                        
+                        <div class="bg-black/30 rounded-lg p-4 mb-6 break-all font-mono text-sm text-gray-300 border border-white/5" id="scannedContentDisplay">
+                            <!-- Content preview injected here -->
+                        </div>
+
+                        <h4 class="text-sm font-medium text-gray-400 mb-3 uppercase tracking-wider">Key Findings</h4>
+                        <ul id="reasonsList" class="space-y-3">
+                            <!-- Reasons injected here -->
+                            <li class="flex items-start gap-3">
+                                <i class="fa-solid fa-circle-exclamation text-yellow-500 mt-1"></i>
+                                <span class="text-gray-200">Analyzing...</span>
+                            </li>
+                        </ul>
+                        
+                        <div class="mt-8 pt-6 border-t border-white/10 flex justify-between items-center text-xs text-gray-500">
+                            <span id="scanTimestamp">Scanned just now</span>
+                            <span>Model: Gemini 1.5 Flash</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Auth Promo (if not logged in) -->
+            <div id="authPromoDashboard" class="hidden mt-8 text-center p-6 glass-card rounded-xl border border-neonBlue/20 bg-neonBlue/5">
+                <i class="fa-solid fa-cloud-arrow-up text-neonBlue text-3xl mb-3"></i>
+                <h4 class="text-lg font-medium text-white mb-2">Save your scan history</h4>
+                <p class="text-sm text-gray-400 mb-4">Create a free account to keep track of your past scans and trends.</p>
+                <button onclick="app.showAuthModal('signup')" class="text-neonBlue hover:text-white font-medium text-sm transition-colors decoration-neonBlue underline underline-offset-4">Sign up now</button>
+            </div>
+        </div>
+
+        <!-- ==================== HISTORY VIEW ==================== -->
+        <div id="view-history" class="view-section hidden animate-fade-in w-full">
+            <div class="flex flex-col md:flex-row justify-between items-center mb-8 gap-4">
+                <div>
+                    <h2 class="text-3xl font-bold mb-1">Scan History</h2>
+                    <p class="text-gray-400">View your past analyses and threat detections.</p>
+                </div>
+                <div class="flex gap-2">
+                    <div class="relative">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500"></i>
+                        <input type="text" id="historySearch" placeholder="Search history..." class="bg-black/40 border border-white/10 rounded-lg py-2 pl-10 pr-4 text-sm text-white focus:outline-none focus:border-neonPurple w-full md:w-64">
+                    </div>
+                    <button onclick="app.fetchHistory()" class="glass-button px-4 py-2 rounded-lg text-sm flex items-center gap-2 hover:bg-white/10 transition-colors">
+                        <i class="fa-solid fa-rotate-right"></i> Refresh
+                    </button>
+                </div>
+            </div>
+
+            <!-- Not Logged In State for History -->
+            <div id="historyAuthRequired" class="hidden text-center py-20 glass-card rounded-2xl">
+                <div class="w-16 h-16 rounded-full bg-white/5 flex items-center justify-center mx-auto mb-4 text-2xl text-gray-400">
+                    <i class="fa-solid fa-lock"></i>
+                </div>
+                <h3 class="text-xl font-medium mb-3">Authentication Required</h3>
+                <p class="text-gray-400 mb-6 max-w-md mx-auto">You need to log in to view and save your scan history safely in our database.</p>
+                <button onclick="app.showAuthModal('login')" class="neon-button-blue px-8 py-3 rounded-lg font-medium shadow-lg hover:shadow-[0_0_15px_#00f0ff] transition-all">Log in to view History</button>
+            </div>
+
+            <!-- History Loading -->
+            <div id="historyLoading" class="hidden py-12 text-center">
+                <i class="fa-solid fa-circle-notch fa-spin text-neonPurple text-3xl mb-4"></i>
+                <p class="text-gray-400">Loading your secure history...</p>
+            </div>
+
+            <!-- History Table Content -->
+            <div id="historyContent" class="glass-card rounded-xl overflow-hidden hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-white/10 bg-black/20 text-gray-400 text-sm uppercase tracking-wider">
+                                <th class="p-4 font-medium">Date</th>
+                                <th class="p-4 font-medium">Type</th>
+                                <th class="p-4 font-medium w-2/5">Scanned Content</th>
+                                <th class="p-4 font-medium">Threat Level</th>
+                                <th class="p-4 font-medium text-right">Score</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyTableBody" class="divide-y divide-white/5 text-sm">
+                            <!-- Rows injected by JS -->
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- Empty State -->
+                <div id="historyEmpty" class="hidden text-center py-16">
+                    <i class="fa-regular fa-folder-open text-4xl text-gray-600 mb-4"></i>
+                    <h4 class="text-lg font-medium text-gray-300">No scans found</h4>
+                    <p class="text-gray-500 mt-1 mb-6">You haven't scanned any URLs or texts yet.</p>
+                    <button onclick="app.navigateTo('dashboard')" class="text-neonPurple hover:text-white transition-colors underline underline-offset-4">Go to Dashboard</button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-white/5 bg-black/50 backdrop-blur-md py-6 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 text-center text-sm text-gray-500">
+            <p>&copy; 2026 PhishGuard. AI-powered scam detection.</p>
+            <p class="mt-1 text-xs">For educational and protection purposes only. Do not blindly trust AI results.</p>
+        </div>
+    </footer>
+
+    <!-- ==================== AUTH MODAL ==================== -->
+    <div id="authModal" class="fixed inset-0 z-[100] flex items-center justify-center hidden opacity-0 transition-opacity duration-300">
+        <!-- Backdrop -->
+        <div class="absolute inset-0 bg-black/80 backdrop-blur-sm" onclick="app.closeAuthModal()"></div>
+        
+        <!-- Modal Content -->
+        <div class="relative w-full max-w-md glass-card rounded-2xl p-8 transform scale-95 transition-transform duration-300 shadow-2xl overflow-hidden">
+            <!-- decorative blur -->
+            <div class="absolute -top-10 -right-10 w-32 h-32 bg-neonBlue/20 rounded-full blur-3xl pointer-events-none"></div>
+            
+            <button onclick="app.closeAuthModal()" class="absolute top-4 right-4 text-gray-400 hover:text-white transition-colors">
+                <i class="fa-solid fa-xmark text-xl"></i>
+            </button>
+
+            <div class="text-center mb-8">
+                <i class="fa-solid fa-shield-halved text-neonPurple text-3xl mb-3"></i>
+                <h3 id="authModalTitle" class="text-2xl font-bold">Welcome Back</h3>
+                <p id="authModalSubtitle" class="text-sm text-gray-400 mt-1">Log in to sync your scan history</p>
+            </div>
+
+            <form id="authForm" onsubmit="event.preventDefault(); app.handleAuthSubmit();" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-medium text-gray-400 uppercase tracking-wider mb-1">Email</label>
+                    <div class="relative">
+                        <i class="fa-regular fa-envelope absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500"></i>
+                        <input type="email" id="authEmail" required class="w-full bg-black/40 border border-white/10 rounded-lg py-3 pl-10 pr-4 text-white focus:outline-none focus:border-neonPurple transition-colors" placeholder="you@example.com">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-gray-400 uppercase tracking-wider mb-1">Password</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-lock absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500"></i>
+                        <input type="password" id="authPassword" required minlength="6" class="w-full bg-black/40 border border-white/10 rounded-lg py-3 pl-10 pr-4 text-white focus:outline-none focus:border-neonPurple transition-colors" placeholder="••••••••">
+                    </div>
+                    <p class="text-[10px] text-gray-500 mt-1 ml-1" id="passwordHint">Must be at least 6 characters</p>
+                </div>
+
+                <div id="authErrorMsg" class="hidden rounded bg-red-500/10 border border-red-500/20 text-red-400 text-sm p-3 flex items-start gap-2">
+                    <i class="fa-solid fa-circle-exclamation mt-0.5"></i>
+                    <span id="authErrorText">Authentication failed.</span>
+                </div>
+
+                <div id="authSuccessMsg" class="hidden rounded bg-green-500/10 border border-green-500/20 text-green-400 text-sm p-3 flex items-start gap-2">
+                    <i class="fa-solid fa-check-circle mt-0.5"></i>
+                    <span id="authSuccessText">Success! Check your email for verification.</span>
+                </div>
+
+                <button type="submit" id="authSubmitBtn" class="w-full neon-button-blue py-3 rounded-lg font-bold mt-4 flex items-center justify-center gap-2">
+                    <span id="authBtnText">Log In</span>
+                    <i id="authBtnIcon" class="fa-solid fa-arrow-right-to-bracket"></i>
+                </button>
+            </form>
+
+            <div class="mt-6 text-center text-sm text-gray-400">
+                <span id="authToggleText">Don't have an account?</span> 
+                <button onclick="app.toggleAuthMode()" class="text-neonBlue hover:text-white transition-colors underline underline-offset-4" id="authToggleBtn">Sign Up</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast Container -->
+    <div id="toastContainer" class="fixed bottom-4 right-4 z-[1000] flex flex-col gap-2"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
